@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>¡Descubre tu Regalo!</title>
+
+<style>
+:root {
+    --bg-gradient: linear-gradient(135deg, #0e3857 0%, #061b2b 100%);
+    --accent-color: #238b46;
+    --accent-hover: #ffffff;
+    --text-color: #ffffff;
+    --font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    --wood-dark: #5c3a21;
+    --wood-light: #805333;
+    --offset-x: 0px;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: var(--font-family);
+    background: var(--bg-gradient);
+    color: var(--text-color);
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    overflow: hidden;
+}
+
+.game-container {
+    position: relative;
+    width: 100%;
+    max-width: 1200px;
+    min-height: 85vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+}
+
+.screen-welcome {
+    text-align: center;
+    transition: opacity 0.5s ease, transform 0.5s ease;
+    z-index: 10;
+    position: absolute;
+}
+
+.screen-welcome.hidden {
+    opacity: 0;
+    pointer-events: none;
+    transform: scale(0.9);
+}
+
+.screen-welcome h1 {
+    font-size: 3.5rem;
+    margin-bottom: 25px;
+    letter-spacing: 2px;
+    text-shadow: 0 0 20px rgba(255, 255, 255, 0.35);
+}
+
+.btn-start,
+.btn-restart {
+    background: var(--accent-color);
+    color: #ffffff;
+    border: none;
+    padding: 16px 45px;
+    font-size: 1.2rem;
+    font-weight: bold;
+    border-radius: 50px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 15px rgba(35, 139, 70, 0.45);
+}
+
+.btn-start:hover,
+.btn-restart:hover {
+    background: var(--accent-hover);
+    color: #0e3857;
+    transform: scale(1.05);
+}
+
+.screen-game {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    opacity: 0;
+    pointer-events: none;
+    transform: scale(1.1);
+    transition: opacity 0.5s ease, transform 0.5s ease;
+}
+
+.screen-game.active {
+    opacity: 1;
+    pointer-events: auto;
+    transform: scale(1);
+}
+
+.game-title {
+    font-size: 2.2rem;
+    margin-bottom: 80px;
+    text-align: center;
+    min-height: 45px;
+}
+
+.chests-container {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 60px;
+    width: 100%;
+    max-width: 900px;
+    justify-items: center;
+    align-items: center;
+    position: relative;
+}
+
+.chest-wrapper {
+    position: relative;
+    width: 190px;
+    height: 155px;
+    cursor: pointer;
+    transition: transform 0.5s ease, opacity 0.5s ease;
+}
+
+body.can-pick .chest-wrapper:hover {
+    transform: scale(1.12) translateY(-5px);
+    filter: drop-shadow(0 12px 20px rgba(255, 183, 3, 0.4));
+}
+
+.chest-visual {
+    width: 100%;
+    height: 100%;
+    position: relative;
+}
+
+.chest-lid {
+    width: 100%;
+    height: 45%;
+    background: var(--wood-light);
+    border-radius: 20px 20px 0 0;
+    border: 4px solid var(--wood-dark);
+    border-bottom: 6px solid #ffb703;
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 4;
+    transform-origin: bottom;
+    transition: transform 0.4s ease;
+}
+
+.chest-body {
+    width: 100%;
+    height: 60%;
+    background: var(--wood-dark);
+    border-radius: 0 0 10px 10px;
+    border: 4px solid #3d2514;
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    z-index: 2;
+    box-shadow: inset 0 0 25px rgba(0,0,0,0.7);
+}
+
+.chest-lock {
+    position: absolute;
+    top: 35%;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 24px;
+    height: 24px;
+    background: #ffb703;
+    border-radius: 50%;
+    z-index: 5;
+    border: 2px solid #000;
+}
+
+.shuffling .chest-wrapper {
+    pointer-events: none;
+}
+
+.shuffling .chest-wrapper:nth-child(1) {
+    animation: shuffleOne 0.8s ease-in-out infinite;
+}
+
+.shuffling .chest-wrapper:nth-child(2) {
+    animation: shuffleTwo 0.8s ease-in-out infinite;
+}
+
+.shuffling .chest-wrapper:nth-child(3) {
+    animation: shuffleThree 0.8s ease-in-out infinite;
+}
+
+@keyframes shuffleOne {
+    0% { transform: translateX(0) scale(1); }
+    33% { transform: translateX(250px) scale(1.15); }
+    66% { transform: translateX(500px) scale(0.85); }
+    100% { transform: translateX(0) scale(1); }
+}
+
+@keyframes shuffleTwo {
+    0% { transform: translateX(0) scale(1); }
+    33% { transform: translateX(250px) scale(0.85); }
+    66% { transform: translateX(-250px) scale(1.15); }
+    100% { transform: translateX(0) scale(1); }
+}
+
+@keyframes shuffleThree {
+    0% { transform: translateX(0) scale(1); }
+    33% { transform: translateX(-500px) scale(0.85); }
+    66% { transform: translateX(-250px) scale(1.15); }
+    100% { transform: translateX(0) scale(1); }
+}
+
+.chest-wrapper.fade-out {
+    opacity: 0;
+    transform: scale(0.5);
+    pointer-events: none;
+}
+
+.chest-wrapper.centered {
+    transform: translateX(var(--offset-x)) scale(1.25);
+}
+
+.chest-wrapper.open .chest-lid {
+    transform: translateY(-25px) rotateX(-50deg);
+}
+
+.chest-wrapper.open .chest-lock {
+    opacity: 0;
+}
+
+.modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(14, 56, 87, 0.92);
+    backdrop-filter: blur(10px);
+    z-index: 100;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.5s ease;
+}
+
+.modal-overlay.active {
+    opacity: 1;
+    pointer-events: auto;
+}
+
+.modal-content {
+    background: #0e3857;
+    border: 3px solid var(--accent-color);
+    border-radius: 24px;
+    padding: 50px 40px;
+    text-align: center;
+    max-width: 480px;
+    width: 90%;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.55);
+    transform: scale(0.7);
+    transition: transform 0.5s ease;
+}
+
+.modal-overlay.active .modal-content {
+    transform: scale(1);
+}
+
+.modal-title {
+    font-size: 2rem;
+    color: #ffffff;
+}
+
+.modal-premio-icono {
+    width: 135px;
+    height: 135px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin: 25px auto;
+    filter: drop-shadow(0 0 25px var(--accent-color));
+    animation: floatEffect 1.8s ease-in-out infinite alternate;
+}
+
+.modal-premio-icono svg {
+    width: 100%;
+    height: 100%;
+}
+
+.modal-premio-texto {
+    font-size: 1.8rem;
+    font-weight: 800;
+    color: #ffffff;
+    margin-bottom: 40px;
+}
+
+@keyframes floatEffect {
+    0% { transform: translateY(0); }
+    100% { transform: translateY(-15px); }
+}
+
+@media (max-width: 768px) {
+    .chests-container {
+        grid-template-columns: 1fr;
+        gap: 50px;
+        max-width: 220px;
+    }
+
+    .chest-wrapper.centered {
+        transform: scale(1.25);
+    }
+}
+</style></head>
+
+<body>
+
+<main class="game-container">
+
+    <section class="screen-welcome" id="welcomeScreen">
+        <h1>¡Descubre tu Regalo!</h1>
+        <button class="btn-start" id="btnStart">Iniciar Juego</button>
+    </section>
+
+    <section class="screen-game" id="gameScreen">
+        <h2 class="game-title" id="gameTitle">Preparando cofres...</h2>
+
+        <div class="chests-container" id="chestsContainer">
+            <div class="chest-wrapper">
+                <div class="chest-visual">
+                    <div class="chest-lid"></div>
+                    <div class="chest-lock"></div>
+                    <div class="chest-body"></div>
+                </div>
+            </div>
+
+            <div class="chest-wrapper">
+                <div class="chest-visual">
+                    <div class="chest-lid"></div>
+                    <div class="chest-lock"></div>
+                    <div class="chest-body"></div>
+                </div>
+            </div>
+
+            <div class="chest-wrapper">
+                <div class="chest-visual">
+                    <div class="chest-lid"></div>
+                    <div class="chest-lock"></div>
+                    <div class="chest-body"></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+</main>
+
+<div class="modal-overlay" id="rewardModal">
+    <div class="modal-content">
+        <h3 class="modal-title" id="modalTitle">¡Resultado!</h3>
+        <div class="modal-premio-icono" id="modalIcon"></div>
+        <p class="modal-premio-texto" id="modalText">Premio</p>
+        <button class="btn-restart" id="btnRestart">Jugar de Nuevo</button>
+    </div>
+</div>
+
+<script>
+const welcomeScreen = document.getElementById('welcomeScreen');
+const gameScreen = document.getElementById('gameScreen');
+const btnStart = document.getElementById('btnStart');
+const btnRestart = document.getElementById('btnRestart');
+const chestsContainer = document.getElementById('chestsContainer');
+const gameTitle = document.getElementById('gameTitle');
+const rewardModal = document.getElementById('rewardModal');
+const modalTitle = document.getElementById('modalTitle');
+const modalIcon = document.getElementById('modalIcon');
+const modalText = document.getElementById('modalText');
+const allChests = document.querySelectorAll('.chest-wrapper');
+const body = document.body;
+
+let ultimoPremioEntregado = null;
+
+const iconosSVG = {
+    gorra: `
+<svg viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Gorra">
+    <path
+        d="M154 256
+           C160 152 230 94 318 106
+           C393 117 443 176 456 258
+           C382 290 234 290 154 256Z"
+        fill="#f72aa6"
+        stroke="#111"
+        stroke-width="18"
+        stroke-linejoin="round"
+    />
+
+    <path
+        d="M154 256
+           C112 252 68 266 34 296
+           C91 329 176 327 258 294
+           C224 283 185 270 154 256Z"
+        fill="#6f8799"
+        stroke="#111"
+        stroke-width="18"
+        stroke-linejoin="round"
+    />
+
+    <path
+        d="M184 244
+           C217 177 263 129 318 106"
+        fill="none"
+        stroke="#111"
+        stroke-width="14"
+        stroke-linecap="round"
+    />
+
+    <path
+        d="M285 286
+           C292 205 311 146 342 111"
+        fill="none"
+        stroke="#111"
+        stroke-width="14"
+        stroke-linecap="round"
+    />
+
+    <path
+        d="M385 279
+           C379 206 359 154 342 111"
+        fill="none"
+        stroke="#111"
+        stroke-width="14"
+        stroke-linecap="round"
+    />
+
+    <path
+        d="M165 256
+           C235 286 363 288 456 258"
+        fill="none"
+        stroke="#111"
+        stroke-width="14"
+        stroke-linecap="round"
+    />
+
+    <circle
+        cx="318"
+        cy="106"
+        r="18"
+        fill="#f72aa6"
+        stroke="#111"
+        stroke-width="12"
+    />
+
+    <path
+        d="M58 294
+           C110 311 178 307 246 284"
+        fill="none"
+        stroke="#111"
+        stroke-width="10"
+        stroke-linecap="round"
+        opacity="0.55"
+    />
+</svg>
+`,
+
+    cilindro: `
+    <svg viewBox="0 0 200 260" xmlns="http://www.w3.org/2000/svg">
+        <ellipse cx="100" cy="238" rx="58" ry="12" fill="rgba(0,0,0,0.35)"/>
+        <rect x="73" y="12" width="54" height="24" rx="7" fill="#003b9f"/>
+        <rect x="68" y="28" width="64" height="22" rx="10" fill="#0057d9"/>
+        <path d="M62 72 L78 50 H122 L138 72 V224 C138 235 132 242 121 242 H79 C68 242 62 235 62 224Z" fill="#1688ff"/>
+        <path d="M78 50 H122 L138 72 H62Z" fill="#2a98ff"/>
+        <path d="M62 72 H138 V224 C138 235 132 242 121 242 H79 C68 242 62 235 62 224Z" fill="#0d7bff"/>
+        <path d="M78 76 H90 V235 H78Z" fill="rgba(255,255,255,0.28)"/>
+        <path d="M116 76 H126 V235 H116Z" fill="rgba(255,255,255,0.20)"/>
+        <path d="M64 150 H136 V158 H64Z" fill="rgba(255,255,255,0.12)"/>
+        <path d="M68 72 C84 82, 116 82, 132 72" fill="none" stroke="rgba(255,255,255,0.18)" stroke-width="5"/>
+        <rect x="73" y="12" width="54" height="24" rx="7" fill="#0046b8"/>
+        <path d="M82 17 H118" stroke="#1d7cff" stroke-width="4" stroke-linecap="round"/>
+    </svg>`,
+
+    perder: `
+    <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="100" cy="100" r="75" fill="#c62828"/>
+        <path d="M65 65 L135 135 M135 65 L65 135" stroke="#fff" stroke-width="22" stroke-linecap="round"/>
+    </svg>`
+};
+
+const bancoPremios = [
+    { icono: "gorra", texto: "¡Te ganaste una Gorra!" },
+    { icono: "cilindro", texto: "¡Te ganaste un Cilindro de plástico!" },
+    { icono: "perder", texto: "Lo sentimos, perdiste" }
+];
+
+function obtenerPremioAleatorioValido() {
+    const premiosValidos = bancoPremios.filter(premio => {
+        return premio.icono !== ultimoPremioEntregado;
+    });
+
+    const indiceAleatorio = Math.floor(Math.random() * premiosValidos.length);
+    const premioElegido = premiosValidos[indiceAleatorio];
+
+    ultimoPremioEntregado = premioElegido.icono;
+
+    return premioElegido;
+}
+
+btnStart.addEventListener('click', () => {
+    welcomeScreen.classList.add('hidden');
+    gameScreen.classList.add('active');
+
+    setTimeout(startShuffle, 400);
+});
+
+function startShuffle() {
+    body.classList.add('shuffling');
+    body.classList.remove('can-pick');
+    gameTitle.innerText = "¡Sigue los cofres con la mirada!";
+
+    setTimeout(() => {
+        body.classList.remove('shuffling');
+        body.classList.add('can-pick');
+        gameTitle.innerText = "¡Listo! Elige el cofre ganador";
+    }, 2400);
+}
+
+allChests.forEach(chest => {
+    chest.addEventListener('click', function() {
+        if (!body.classList.contains('can-pick')) return;
+
+        body.classList.remove('can-pick');
+
+        const selectedChest = this;
+        const premioValido = obtenerPremioAleatorioValido();
+
+        selectedChest.setAttribute('data-premio-ico', premioValido.icono);
+        selectedChest.setAttribute('data-premio-txt', premioValido.texto);
+
+        const premioIcono = selectedChest.getAttribute('data-premio-ico');
+        const premioTexto = selectedChest.getAttribute('data-premio-txt');
+
+        gameTitle.style.opacity = '0';
+
+        allChests.forEach(c => {
+            if (c !== selectedChest) {
+                c.classList.add('fade-out');
+            }
+        });
+
+        setTimeout(() => {
+            const containerRect = chestsContainer.getBoundingClientRect();
+            const chestRect = selectedChest.getBoundingClientRect();
+
+            const containerCenter = containerRect.left + containerRect.width / 2;
+            const chestCenter = chestRect.left + chestRect.width / 2;
+            const offsetLeft = containerCenter - chestCenter;
+
+            document.documentElement.style.setProperty('--offset-x', `${offsetLeft}px`);
+            selectedChest.classList.add('centered');
+
+            setTimeout(() => {
+                selectedChest.classList.add('open');
+
+                if (premioIcono === "perder") {
+                    modalTitle.innerText = "¡Suerte para la próxima!";
+                } else {
+                    modalTitle.innerText = "¡Felicidades, ganaste!";
+                }
+
+                modalIcon.innerHTML = iconosSVG[premioIcono];
+                modalText.innerText = premioTexto;
+
+                setTimeout(() => {
+                    rewardModal.classList.add('active');
+                }, 800);
+
+            }, 500);
+
+        }, 300);
+    });
+});
+
+btnRestart.addEventListener('click', () => {
+    rewardModal.classList.remove('active');
+    gameScreen.classList.remove('active');
+
+    setTimeout(() => {
+        welcomeScreen.classList.remove('hidden');
+        gameTitle.innerText = "Preparando cofres...";
+        gameTitle.style.opacity = '1';
+
+        allChests.forEach(chest => {
+            chest.classList.remove('fade-out', 'centered', 'open');
+            chest.removeAttribute('data-premio-ico');
+            chest.removeAttribute('data-premio-txt');
+        });
+
+        document.documentElement.style.setProperty('--offset-x', '0px');
+    }, 400);
+});
+</script>
+
+</body>
+</html>
